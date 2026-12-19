@@ -323,13 +323,31 @@
       });
     }
 
-    // Chatbot message sent — host hears iframe postMessage (never includes message text)
+    // Chatbot message sent — host hears iframe postMessage (legacy string or { type, question })
+    var CHAT_QUESTION_MAX_LEN = 500;
+    function isChatSendMessage(data) {
+      return (
+        data === 'srini-chat-sound-send' ||
+        (data && typeof data === 'object' && data.type === 'srini-chat-sound-send')
+      );
+    }
+    function normalizeChatQuestion(raw) {
+      if (raw == null) return '';
+      var q = String(raw).replace(/\s+/g, ' ').trim();
+      if (!q) return '';
+      if (q.length > CHAT_QUESTION_MAX_LEN) q = q.slice(0, CHAT_QUESTION_MAX_LEN);
+      return q;
+    }
     window.addEventListener('message', function (e) {
-      if (e.data === 'srini-chat-sound-send') {
-        track('Chatbot Message Sent', {
-          page_path: window.location.pathname || ''
-        });
-      }
+      if (!isChatSendMessage(e.data)) return;
+      var props = {
+        page_path: window.location.pathname || ''
+      };
+      var question = normalizeChatQuestion(
+        e.data && typeof e.data === 'object' ? e.data.question : ''
+      );
+      if (question) props.question = question;
+      track('Chatbot Message Sent', props);
     });
 
     // Native / custom video play (once per media element until pause/end)
