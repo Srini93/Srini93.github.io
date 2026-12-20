@@ -150,7 +150,10 @@
 
   /* Same-origin iframe cannot always call parent functions reliably; mirror close-button pattern */
   window.addEventListener('message', function (e) {
-    if (e.data !== 'srini-chat-sound-send') return;
+    var isSend =
+      e.data === 'srini-chat-sound-send' ||
+      (e.data && typeof e.data === 'object' && e.data.type === 'srini-chat-sound-send');
+    if (!isSend) return;
     try {
       if (typeof window.SRINI_CHAT_SOUND === 'function') window.SRINI_CHAT_SOUND('send');
     } catch (err) {}

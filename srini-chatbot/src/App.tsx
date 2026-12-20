@@ -376,7 +376,11 @@ export default function App() {
       setLoading(true)
       setTimeout(scrollToBottom, 50)
       try {
-        window.parent.postMessage('srini-chat-sound-send', '*')
+        // Host (ui-sounds + Amplitude) listens; include question for analytics.
+        window.parent.postMessage(
+          { type: 'srini-chat-sound-send', question: text },
+          '*',
+        )
         const pageCtx = getPageContext()
         const { answer, suggestions } = await postChat(text, pageCtx)
         playSound('answer')
